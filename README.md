@@ -1,7 +1,6 @@
 # TrekTrail - Trekking Management System
 
-**Prepared by:** Shivansh Sharma
-
+**Prepared by:** Ansh Vashishtha
 TrekTrail is a Flask-based trekking management and booking web application. It provides a centralized platform where administrators can manage treks, staff, trekkers, and bookings; staff can manage assigned treks and participants; and trekkers can search, book, cancel, and track trekking activities.
 
 ## Problem Statement
