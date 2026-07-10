@@ -1,0 +1,191 @@
+{% extends "layout.html" %}
+{% block title %} Admin Dashboard {% endblock %}
+
+{% block content %}
+<div class="admin-container mt-4">
+    <div class="text-center mb-3">
+        <div class="admin-avatar">⚙️</div>
+        <h4 class="fw-bold mt-2">Admin Dashboard</h4>
+        <p class="text-muted small">Manage treks, staff, trekkers, and bookings</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-3"><div class="stat-card"><div class="stat-num">{{ treks|length }}</div><div class="stat-label">Total Treks</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-num">{{ staff_list|length }}</div><div class="stat-label">Total Staff</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-num">{{ trekkers|length }}</div><div class="stat-label">Total Trekkers</div></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="stat-num">{{ bookings|length }}</div><div class="stat-label">Total Bookings</div></div></div>
+    </div>
+
+    <!-- Section 1: Treks -->
+    <div class="card glass-card mb-3">
+        <div class="card-header header-treks d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">🏔️ Treks</h6>
+            <a href="{{ url_for('add_trek') }}" class="btn btn-sm btn-light">+ Add Trek</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light">
+                    <tr><th>Name</th><th>Location</th><th>Difficulty</th><th>Slots</th><th>Dates</th><th>Status</th><th>Assigned Staff</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for t in treks %}
+                    <tr>
+                        <td class="fw-semibold">{{ t.trek_name }}</td>
+                        <td>{{ t.location }}</td>
+                        <td><span class="badge bg-{{ 'success' if t.difficulty == 'Easy' else ('warning text-dark' if t.difficulty == 'Moderate' else 'danger') }}">{{ t.difficulty }}</span></td>
+                        <td>{{ t.available_slots }}/{{ t.total_slots }}</td>
+                        <td class="small">{{ t.start_date }} — {{ t.end_date }}</td>
+                        <td><span class="badge bg-{{ 'primary' if t.status == 'Open' else ('secondary' if t.status == 'Pending' else ('dark' if t.status == 'Closed' else 'success')) }}">{{ t.status }}</span></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('assign_staff', trek_id=t.id) }}" class="d-flex align-items-center gap-1" style="min-width:180px;">
+                                <label for="assign-staff-{{ t.id }}" class="visually-hidden">Assign staff for {{ t.trek_name }}</label>
+                                <select id="assign-staff-{{ t.id }}" name="staff_id" class="form-select form-select-sm" style="font-size:11px; padding:2px 6px; width:120px;">
+                                    <option value="">No Staff</option>
+                                    {% for s in approved_staff %}
+                                    <option value="{{ s.id }}" {% if t.assigned_staff_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-xs btn-primary" style="font-size:10px; padding:2px 8px;">Assign</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('edit_trek', trek_id=t.id) }}" class="btn btn-xs btn-warning">Edit</a>
+                            <form action="{{ url_for('delete_trek', trek_id=t.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this trek?');">
+                                <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Staff -->
+    <div class="card glass-card mb-3">
+        <div class="card-header header-staff d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">👨‍✈️ Trek Staff</h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light">
+                    <tr><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in staff_list %}
+                    <tr>
+                        <td>{{ s.name }}</td>
+                        <td>{{ s.email_id }}</td>
+                        <td>
+                            {% if s.is_blocked %}<span class="badge bg-danger">Blocked</span>
+                            {% elif s.is_approved %}<span class="badge bg-success">Approved</span>
+                            {% else %}<span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('staff_details', staff_id=s.id) }}" class="btn btn-xs btn-info">Details</a>
+                            {% if not s.is_approved %}
+                            <form action="{{ url_for('approve_staff', staff_id=s.id) }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-xs btn-success">Approve</button>
+                            </form>
+                            <form action="{{ url_for('reject_staff', staff_id=s.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Reject this staff registration?');">
+                                <button type="submit" class="btn btn-xs btn-danger">Reject</button>
+                            </form>
+                            {% else %}
+                            <a href="{{ url_for('edit_staff', staff_id=s.id) }}" class="btn btn-xs btn-warning">Edit</a>
+                            {% if s.is_blocked %}
+                            <form action="{{ url_for('unblock_staff', staff_id=s.id) }}" method="POST" style="display:inline;">
+                                <button class="btn btn-xs btn-success">Unblock</button>
+                            </form>
+                            {% else %}
+                            <form action="{{ url_for('block_staff', staff_id=s.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Block this staff member?');">
+                                <button type="submit" class="btn btn-xs btn-dark">Block</button>
+                            </form>
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Trekkers -->
+    <div class="card glass-card mb-3">
+        <div class="card-header header-trekkers d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">🥾 Registered Trekkers</h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light">
+                    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in trekkers[:10] %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.email_id }}</td>
+                        <td>{{ p.phone or '—' }}</td>
+                        <td>
+                            <a href="{{ url_for('trekker_history', trekker_id=p.id) }}" class="btn btn-xs btn-info">History</a>
+                            <form action="{{ url_for('delete_trekker', trekker_id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this trekker?');">
+                                <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                            </form>
+                            {% if p.is_blocked %}
+                            <form action="{{ url_for('unblock_trekker', trekker_id=p.id) }}" method="POST" style="display:inline;">
+                                <button class="btn btn-xs btn-success">Unblock</button>
+                            </form>
+                            {% else %}
+                            <form action="{{ url_for('block_trekker', trekker_id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Block this trekker?');">
+                                <button type="submit" class="btn btn-xs btn-dark">Block</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: Recent Bookings -->
+    <div class="card glass-card mb-4">
+        <div class="card-header header-bookings d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">📋 Recent Bookings</h6>
+            <a href="{{ url_for('all_bookings') }}" class="btn btn-sm btn-light">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light">
+                    <tr><th>ID</th><th>Trekker</th><th>Trek</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings[:5] %}
+                    <tr>
+                        <td>{{ b.id }}</td>
+                        <td>{{ b.user.name }}</td>
+                        <td>{{ b.trek.trek_name }}</td>
+                        <td>{{ b.booking_date.strftime('%d/%m/%Y') if b.booking_date else '—' }}</td>
+                        <td><span class="badge bg-{{ 'success' if b.status == 'Completed' else ('danger' if b.status == 'Cancelled' else 'primary') }}">{{ b.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/admin_dashboard.css') }}">
+{% endblock %}

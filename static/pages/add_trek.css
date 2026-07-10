@@ -1,0 +1,11 @@
+body { background: #fbf6f0; margin-top: 65px; font-family: 'Inter', sans-serif; }
+.form-container { max-width: 1700px; margin: 0 auto; padding: 0 30px 40px; }
+.glass-card { border: 1px solid #b1b7ab; border-radius: 14px; background: white; box-shadow: 0 4px 18px rgba(13,58,53,0.06); }
+.form-label { font-size: 12px; color: #0d3a35; margin-bottom: 3px; }
+.form-control, .form-select { border-radius: 8px; font-size: 13px; border: 1.5px solid #b1b7ab; }
+.form-control:focus, .form-select:focus { box-shadow: 0 0 0 3px rgba(39,97,82,.18); border-color: #276152; }
+.btn-save { background: #276152; color: white; border: none; font-size: 14px; font-weight: 600; padding: 10px 28px; border-radius: 10px; box-shadow: 0 4px 12px rgba(39,97,82,0.25); transition: all 0.2s ease; }
+.btn-save:hover { background: #1e4f43; color: white; transform: translateY(-1px); }
+.btn-back {background: transparent; color: #276152; border: 1.5px solid #276152; font-size: 13px; font-weight: 500; padding: 10px 20px; border-radius: 10px; }
+.btn-back:hover { background: #276152; color: white; }
+

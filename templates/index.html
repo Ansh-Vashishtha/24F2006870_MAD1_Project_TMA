@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    TrekTrail — Trekking Management
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <div class="hero-text">
+            <span class="hero-badge">⛰️ Trekking Management Platform</span>
+            <h1>Welcome to <span class="gradient-text">TrekTrail</span></h1>
+            <p>Your trusted platform for managing trekking activities, bookings, staff coordination, and adventure experiences — all in one place.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('login') }}" class="btn-hero-primary">Get Started →</a>
+                <a href="{{ url_for('register') }}" class="btn-hero-secondary">Create Account</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-emoji-art">🏔️</div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="section-header">
+        <h2>Our Core Features</h2>
+        <p class="section-desc">Everything you need to manage trekking adventures</p>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🥾</div>
+            <h3>Trek Management</h3>
+            <p>Create and manage treks with details like difficulty, duration, location, and available slots.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">👨‍✈️</div>
+            <h3>Staff Coordination</h3>
+            <p>Approve and assign trek staff to guide trekkers on their adventures safely.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📋</div>
+            <h3>Booking System</h3>
+            <p>Book treks, track booking status, and maintain a complete trekking history.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>Search & Filter</h3>
+            <p>Find treks by difficulty level, location, or name with powerful search tools.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="cta-content">
+        <h2>Ready for your next adventure?</h2>
+        <p>Join TrekTrail today and discover amazing trekking experiences.</p>
+        <a href="{{ url_for('register') }}" class="btn-cta">Register Now →</a>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/index.css') }}">
+{% endblock %}

@@ -1,0 +1,231 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Trekker Dashboard {% endblock %}
+
+
+
+{% block content %}
+<div class="trekker-container mt-4">
+    <div class="text-center mb-3">
+        <div class="trekker-avatar">🥾</div>
+        <h4 class="fw-bold mt-2">Welcome, {{ user.name }}</h4>
+        <p class="text-muted small">TID #{{ user.id }} · Discover and book treks</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-num">{{ all_treks|length }}</div>
+                <div class="stat-label">Available Treks</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-num">{{ my_bookings|selectattr('status', 'equalto', 'Booked')|list|length }}</div>
+                <div class="stat-label">Active Bookings</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-num">{{ my_bookings|selectattr('status', 'equalto', 'Completed')|list|length }}</div>
+                <div class="stat-label">Completed Treks</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-num">{{ my_bookings|length }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: All Treks (Open / Pending / Closed) -->
+    <div class="card glass-card mb-3">
+        <div class="card-header header-treks d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">🏔️ Available Treks</h6>
+            <a href="{{ url_for('trekker_search') }}" class="btn btn-sm btn-light">🔍 Search / Filter</a>
+        </div>
+        <div class="card-body p-0">
+            {% if all_treks %}
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th>Trek</th>
+                        <th>Location</th>
+                        <th>Difficulty</th>
+                        <th>Duration</th>
+                        <th>Dates</th>
+                        <th>Slots</th>
+                        <th>Status</th>
+                        <th>Staff</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for t in all_treks %}
+                <tr>
+                    <td class="fw-semibold">{{ t.trek_name }}</td>
+                    <td>{{ t.location }}</td>
+                    <td><span class="badge bg-{{ 'success' if t.difficulty == 'Easy' else ('warning text-dark' if t.difficulty == 'Moderate' else 'danger') }}">{{ t.difficulty }}</span></td>
+                    <td>{{ t.duration_days }} days</td>
+                    <td class="small">{{ t.start_date }} — {{ t.end_date }}</td>
+                    <td>{{ t.available_slots }}/{{ t.total_slots }}</td>
+                    <td>
+                        {% if t.status == 'Open' %}
+                        <span class="badge bg-primary">Open</span>
+                        {% elif t.status == 'Pending' %}
+                        <span class="badge bg-secondary">Upcoming</span>
+                        {% elif t.status == 'Closed' %}
+                        <span class="badge bg-dark">In Progress</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if t.assigned_staff and t.id in booked_trek_ids %}
+                        <a href="{{ url_for('staff_details', staff_id=t.assigned_staff.id) }}" class="btn btn-xs btn-info">{{ t.assigned_staff.name }}</a>
+                        {% elif t.assigned_staff %}
+                        {{ t.assigned_staff.name }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if t.id in booked_trek_ids %}
+                        <span class="badge bg-info text-dark">Already Booked ✓</span>
+                        {% elif t.status == 'Open' and t.available_slots > 0 %}
+                        <form action="{{ url_for('book_trek', trek_id=t.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-xs btn-success">Book Now</button>
+                        </form>
+                        {% elif t.status == 'Open' and t.available_slots <= 0 %}
+                        <span class="badge bg-secondary">Full</span>
+                        {% elif t.status == 'Pending' %}
+                        <span class="text-muted small">Coming Soon</span>
+                        {% elif t.status == 'Closed' %}
+                        <span class="text-muted small">Started</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><span class="empty-icon">🏕️</span><p>No treks available right now. Check back later!</p></div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Section 2: My Bookings (with trek status) -->
+    <div class="card glass-card mb-3">
+        <div class="card-header header-bookings d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">📋 Your Bookings</h6>
+            <a href="{{ url_for('booking_history') }}" class="btn btn-sm btn-light">View Full History</a>
+        </div>
+        <div class="card-body p-0">
+            {% if my_bookings %}
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Trek</th>
+                        <th>Location</th>
+                        <th>Difficulty</th>
+                        <th>Trek Dates</th>
+                        <th>Booking Date</th>
+                        <th>Trek Status</th>
+                        <th>Booking Status</th>
+                        <th>Staff</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for b in my_bookings %}
+                <tr>
+                    <td>{{ b.id }}</td>
+                    <td class="fw-semibold">{{ b.trek.trek_name }}</td>
+                    <td>{{ b.trek.location }}</td>
+                    <td><span class="badge bg-{{ 'success' if b.trek.difficulty == 'Easy' else ('warning text-dark' if b.trek.difficulty == 'Moderate' else 'danger') }}">{{ b.trek.difficulty }}</span></td>
+                    <td class="small">{{ b.trek.start_date }} — {{ b.trek.end_date }}</td>
+                    <td>{{ b.booking_date.strftime('%d/%m/%Y') if b.booking_date else '—' }}</td>
+                    <td>
+                        {% if b.trek.status == 'Open' %}
+                        <span class="badge bg-primary">Open</span>
+                        {% elif b.trek.status == 'Pending' %}
+                        <span class="badge bg-secondary">Upcoming</span>
+                        {% elif b.trek.status == 'Closed' %}
+                        <span class="badge bg-dark">In Progress</span>
+                        {% elif b.trek.status == 'Completed' %}
+                        <span class="badge bg-success">Completed</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if b.status == 'Completed' else ('danger' if b.status == 'Cancelled' else 'primary') }}">{{ b.status }}</span>
+                    </td>
+                    <td>
+                        {% if b.status != 'Cancelled' and b.trek.assigned_staff %}
+                        <a href="{{ url_for('staff_details', staff_id=b.trek.assigned_staff.id) }}" class="btn btn-xs btn-info">{{ b.trek.assigned_staff.name }}</a>
+                        {% elif b.trek.assigned_staff %}
+                        {{ b.trek.assigned_staff.name }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if b.status == 'Booked' and b.trek.status in ['Open', 'Pending'] %}
+                        <form action="{{ url_for('cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Cancel this booking?');">
+                            <button type="submit" class="btn btn-xs btn-danger">Cancel</button>
+                        </form>
+                        {% elif b.status == 'Booked' and b.trek.status == 'Closed' %}
+                        <span class="badge bg-dark">🏃 Running</span>
+                        {% elif b.status == 'Completed' %}
+                        <span class="badge bg-success">✅ Done</span>
+                        {% elif b.status == 'Cancelled' %}
+                        <span class="text-muted">—</span>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><span class="empty-icon">📭</span><p>No bookings yet. Browse available treks above and book your first adventure!</p></div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <a href="{{ url_for('trekker_search') }}" class="quick-link-card">
+                <span class="ql-icon">🔍</span>
+                <span class="ql-text">Search Treks</span>
+                <span class="ql-desc">Filter by difficulty, location</span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('booking_history') }}" class="quick-link-card">
+                <span class="ql-icon">📋</span>
+                <span class="ql-text">Trekking History</span>
+                <span class="ql-desc">View all past bookings</span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('edit_profile') }}" class="quick-link-card">
+                <span class="ql-icon">👤</span>
+                <span class="ql-text">Edit Profile</span>
+                <span class="ql-desc">Update your personal info</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/user_dashboard.css') }}">
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+
+
+
+{% block title %} Staff Dashboard {% endblock %}
+
+
+
+
+{% block content %}
+<div class="dashboard-container mt-4">
+    <div class="text-center mb-3">
+        <div class="staff-avatar"><span>👨‍✈️</span></div>
+        <h4 class="fw-bold mt-2">Welcome, {{ staff.name }}</h4>
+        <p class="text-muted small">Staff ID: #{{ staff.id }} · Your assigned treks and participants</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-num">{{ trek_data|length }}</div>
+                <div class="stat-label">Assigned Treks</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-num">{{ total_participants }}</div>
+                <div class="stat-label">Total Participants</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-num">{{ completed_treks }}</div>
+                <div class="stat-label">Completed Treks</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Treks Table -->
+    <div class="card glass-card mb-3">
+        <div class="card-header header-primary d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">🏔️ Assigned Treks</h6>
+        </div>
+        <div class="card-body p-0">
+            {% if trek_data %}
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Trek Name</th>
+                        <th>Location</th>
+                        <th>Difficulty</th>
+                        <th>Dates</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Participants</th>
+                        <th>Slots</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for td in trek_data %}
+                    <tr>
+                        <td class="fw-semibold">{{ td.trek.trek_name }}</td>
+                        <td>{{ td.trek.location }}</td>
+                        <td><span class="badge bg-{{ 'success' if td.trek.difficulty == 'Easy' else ('warning text-dark' if td.trek.difficulty == 'Moderate' else 'danger') }}">{{ td.trek.difficulty }}</span></td>
+                        <td class="small">{{ td.trek.start_date }} — {{ td.trek.end_date }}</td>
+                        <td>{{ td.trek.duration_days }} days</td>
+                        <td><span class="badge bg-{{ 'primary' if td.trek.status == 'Open' else ('dark' if td.trek.status == 'Closed' else ('success' if td.trek.status == 'Completed' else 'secondary')) }}">{{ td.trek.status }}</span></td>
+                        <td class="fw-bold text-center">{{ td.participant_count }}</td>
+                        <td>{{ td.trek.available_slots }}/{{ td.trek.total_slots }}</td>
+                        <td>
+                            <button class="btn btn-xs btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#detail-{{ td.trek.id }}">📝 Details</button>
+                            {% if td.trek.status != 'Completed' %}
+                            <a href="{{ url_for('trek_participants', trek_id=td.trek.id) }}" class="btn btn-xs btn-info">👥 Participants</a>
+                            <a href="{{ url_for('update_trek_status', trek_id=td.trek.id) }}" class="btn btn-xs btn-warning">🔄 Update</a>
+                            {% endif %}
+                            {% if td.trek.status == 'Open' %}
+                            <form action="{{ url_for('mark_trek_started', trek_id=td.trek.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Mark this trek as started?');">
+                                <button type="submit" class="btn btn-xs btn-dark">▶️ Start</button>
+                            </form>
+                            {% elif td.trek.status == 'Closed' %}
+                            <form action="{{ url_for('mark_trek_completed', trek_id=td.trek.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Mark this trek as completed?');">
+                                <button type="submit" class="btn btn-xs btn-success">✅ Complete</button>
+                            </form>
+                            {% elif td.trek.status == 'Completed' %}
+                            <span class="badge bg-success">✅ Done</span>
+                            {% elif td.trek.status == 'Pending' %}
+                            <span class="badge bg-secondary">Waiting</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <!-- Collapsible Detail Row (only for this trek) -->
+                    <tr class="collapse" id="detail-{{ td.trek.id }}">
+                        <td colspan="9" class="detail-row">
+                            <div class="d-flex justify-content-between align-items-start p-2">
+                                <div>
+                                    <h6 class="fw-bold mb-1">📝 {{ td.trek.trek_name }}</h6>
+                                    <p class="text-muted small mb-1">📍 {{ td.trek.location }} · {{ td.trek.difficulty }} · {{ td.trek.duration_days }} days</p>
+                                    <p class="text-muted small mb-1">📅 {{ td.trek.start_date }} to {{ td.trek.end_date }}</p>
+                                    <p class="small mb-0"><strong>Description:</strong> {{ td.trek.description or 'No description provided.' }}</p>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ 'primary' if td.trek.status == 'Open' else ('dark' if td.trek.status == 'Closed' else ('success' if td.trek.status == 'Completed' else 'secondary')) }} mb-1">{{ td.trek.status }}</span>
+                                    <br>
+                                    <span class="small text-muted">{{ td.participant_count }} registered / {{ td.trek.total_slots }} total slots</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">📭</span>
+                <p>No treks assigned yet. Please wait for the admin to assign treks to you.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/staff_dashboard.css') }}">
+{% endblock %}

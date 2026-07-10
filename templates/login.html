@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block title %} Login {% endblock %}
+
+{% block content %}
+
+<div class="login-page">
+    <div class="login-card">
+
+        <div class="login-left">
+            <div class="brand-icon">⛰️</div>
+            <h3>TrekTrail</h3>
+            <p>Trekking Management System</p>
+            <div class="features">
+                <div class="feature-item">Book Treks</div>
+                <div class="feature-item">Track Adventures</div>
+                <div class="feature-item">Staff Coordination</div>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <h4 class="fw-bold mb-1">Welcome Back</h4>
+            <p class="text-muted small mb-4">Sign in to your account</p>
+
+            <form method="post">
+
+                <div class="mb-3">
+                    <label for="role" class="form-label small fw-semibold">Select Role</label>
+                    <select name="role" id="role" class="form-select form-select-sm" required>
+                        <option value="" disabled selected>Choose your role...</option>
+                        <option value="admin">🔒 Admin</option>
+                        <option value="staff">👨‍✈️ Trek Staff</option>
+                        <option value="trekker">🥾 Trekker</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="login-username" class="form-label small fw-semibold">Username</label>
+                    <input type="text" id="login-username" class="form-control form-control-sm" name="username"
+                           placeholder="Enter your username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="login-password" class="form-label small fw-semibold">Password</label>
+                    <input type="password" id="login-password" class="form-control form-control-sm" name="password"
+                           placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-login w-100 mt-2">Sign In →</button>
+
+                <div class="register-link mt-3">
+                    Don't have an account? <a href="{{ url_for('register') }}">Register as Trekker</a> or <a href="{{ url_for('register_staff') }}">Register as Staff</a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/login.css') }}">
+{% endblock %}

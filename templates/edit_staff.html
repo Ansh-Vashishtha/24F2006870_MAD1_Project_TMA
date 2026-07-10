@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Edit Staff {% endblock %}
+
+
+{% block content %}
+<div class="form-container mt-4">
+    <div class="text-center mb-3">
+        <h4 class="fw-bold">✏️ Edit Staff — {{ staff.name }}</h4>
+        <p class="text-muted small">Update staff details</p>
+    </div>
+    <div class="card glass-card p-4" style="max-width:700px;margin:0 auto;">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="edit-staff-username" class="form-label small fw-semibold">Username</label>
+                    <input type="text" id="edit-staff-username" name="username" class="form-control form-control-sm" value="{{ staff.user_name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit-staff-name" class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" id="edit-staff-name" name="name" class="form-control form-control-sm" value="{{ staff.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit-staff-email" class="form-label small fw-semibold">Email</label>
+                    <input type="email" id="edit-staff-email" name="email" class="form-control form-control-sm" value="{{ staff.email_id }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit-staff-phone" class="form-label small fw-semibold">Phone</label>
+                    <input type="tel" id="edit-staff-phone" name="phone" class="form-control form-control-sm" value="{{ staff.phone or '' }}" inputmode="tel" maxlength="20" pattern="[0-9+\-\s()]{7,20}" title="Enter a valid phone number">
+                </div>
+                <div class="col-md-12">
+                    <label for="edit-staff-experience" class="form-label small fw-semibold">Experience</label>
+                    <input type="text" id="edit-staff-experience" name="experience" class="form-control form-control-sm" value="{{ staff.experience or '' }}">
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-save px-4">Save Changes</button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-back px-3 ms-2">← Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/edit_staff.css') }}">
+{% endblock %}

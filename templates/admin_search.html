@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block title %} Search Results {% endblock %}
+{% block content %}
+<div class="search-container mt-4">
+    <h4 class="fw-bold text-center">🔍 Search Results for: "{{ query }}"</h4>
+
+    {% if treks %}
+    <div class="card glass-card mb-3 mt-3">
+        <div class="card-header" style="background: linear-gradient(135deg, #667eea, #5a67d8); color: white; padding: 10px 16px; border: none;"><h6 class="mb-0">Treks</h6></div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light"><tr><th>Name</th><th>Location</th><th>Difficulty</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for t in treks %}
+                <tr><td>{{ t.trek_name }}</td><td>{{ t.location }}</td><td>{{ t.difficulty }}</td><td>{{ t.status }}</td>
+                <td>
+                    <a href="{{ url_for('edit_trek', trek_id=t.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                    <form action="{{ url_for('delete_trek', trek_id=t.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this trek?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if staff_list %}
+    <div class="card glass-card mb-3">
+        <div class="card-header" style="background: linear-gradient(135deg, #ed8936, #dd6b20); color: white; padding: 10px 16px; border: none;"><h6 class="mb-0">Staff</h6></div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for s in staff_list %}
+                <tr><td>{{ s.name }}</td><td>{{ s.email_id }}</td><td>{{ 'Approved' if s.is_approved else 'Pending' }}</td>
+                <td>
+                    <a href="{{ url_for('staff_details', staff_id=s.id) }}" class="btn btn-info btn-sm">Details</a>
+                    <a href="{{ url_for('edit_staff', staff_id=s.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                    <form action="{{ url_for('block_staff', staff_id=s.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Block this staff member?');">
+                        <button type="submit" class="btn btn-dark btn-sm">Block</button>
+                    </form>
+                </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if trekkers %}
+    <div class="card glass-card mb-3">
+        <div class="card-header" style="background: linear-gradient(135deg, #38b2ac, #319795); color: white; padding: 10px 16px; border: none;"><h6 class="mb-0">Trekkers</h6></div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm">
+                <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for p in trekkers %}
+                <tr><td>{{ p.name }}</td><td>{{ p.email_id }}</td>
+                <td>
+                    <a href="{{ url_for('trekker_history', trekker_id=p.id) }}" class="btn btn-info btn-sm">History</a>
+                    <form action="{{ url_for('block_trekker', trekker_id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Block this trekker?');">
+                        <button type="submit" class="btn btn-dark btn-sm">Block</button>
+                    </form>
+                </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not treks and not staff_list and not trekkers %}
+    <p class="text-danger text-center mt-3">No results found matching "{{ query }}"</p>
+    {% endif %}
+
+    <div class="text-center mt-3"><a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></div>
+</div>
+{% endblock %}
+
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/admin_search.css') }}">
+{% endblock %}

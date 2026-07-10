@@ -1,0 +1,6 @@
+body { margin-top: 65px; background: #fbf6f0; font-family: 'Inter', sans-serif; }
+.search-container { max-width: 1700px; margin: 0 auto; padding: 0 30px 40px; }
+.glass-card { border: 1px solid #b1b7ab; border-radius: 12px; background: white; backdrop-filter: blur(10px); box-shadow: 0 4px 18px rgba(13,58,53,0.06); overflow: hidden; }
+.table th { font-weight: 600; font-size: 12px; text-transform: uppercase; color: #0d3a35; padding: 8px 12px; }
+.table td { vertical-align: middle; font-size: 13px; padding: 8px 12px; }
+.table-hover tbody tr:hover{background: #eef5f1;}

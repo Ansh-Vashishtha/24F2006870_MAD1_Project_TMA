@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Trek Participants {% endblock %}
+
+
+{% block content %}
+<div class="trek-participants-container mt-4">
+    <div class="text-center mb-3">
+        <h4 class="fw-bold">👥 Participants — {{ trek.trek_name }}</h4>
+        <p class="text-muted small">{{ trek.location }} · {{ trek.difficulty }} · {{ trek.start_date }} to {{ trek.end_date }}</p>
+    </div>
+    <div class="card glass-card">
+        <div class="card-header" style="background: linear-gradient(135deg, #38b2ac, #319795); color: white; padding: 10px 16px; border: none;">
+            <h6 class="mb-0">Registered Participants ({{ bookings|length }})</h6>
+        </div>
+        <div class="card-body p-0">
+            {% if bookings %}
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm text-center">
+                <thead class="table-light"><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Booking Date</th></tr></thead>
+                <tbody>
+                {% for b in bookings %}
+                <tr><td>{{ loop.index }}</td><td>{{ b.user.name }}</td><td>{{ b.user.email_id }}</td><td>{{ b.user.phone or '—' }}</td><td>{{ b.booking_date.strftime('%d/%m/%Y') if b.booking_date else '—' }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:20px;color:#718096;"><span style="font-size:28px;display:block;">📭</span><p style="font-size:13px;">No participants registered yet</p></div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="text-center mt-3"><a href="{{ url_for('staff_dashboard') }}" class="btn btn-back px-3">← Back to Dashboard</a></div>
+</div>
+{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/trek_participants.css') }}">
+{% endblock %}

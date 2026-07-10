@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Edit Trek {% endblock %}
+
+
+{% block content %}
+<div class="form-container mt-4">
+    <div class="text-center mb-3">
+        <h4 class="fw-bold">✏️ Edit Trek</h4>
+        <p class="text-muted small">Update trek details</p>
+    </div>
+    <div class="card glass-card p-4">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="edit-trek-name" class="form-label small fw-semibold">Trek Name</label>
+                    <input type="text" id="edit-trek-name" class="form-control form-control-sm" name="trek_name" value="{{ trek.trek_name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="edit-trek-location" class="form-label small fw-semibold">Location</label>
+                    <input type="text" id="edit-trek-location" class="form-control form-control-sm" name="location" value="{{ trek.location }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-difficulty" class="form-label small fw-semibold">Difficulty</label>
+                    <select id="edit-trek-difficulty" name="difficulty" class="form-select form-select-sm" required>
+                        <option value="Easy" {% if trek.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Moderate" {% if trek.difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                        <option value="Hard" {% if trek.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-duration" class="form-label small fw-semibold">Duration (days)</label>
+                    <input type="number" id="edit-trek-duration" class="form-control form-control-sm" name="duration_days" value="{{ trek.duration_days }}" min="1" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-total-slots" class="form-label small fw-semibold">Total Slots</label>
+                    <input type="number" id="edit-trek-total-slots" class="form-control form-control-sm" name="total_slots" value="{{ trek.total_slots }}" min="1" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-available-slots" class="form-label small fw-semibold">Available Slots</label>
+                    <input type="number" id="edit-trek-available-slots" class="form-control form-control-sm" name="available_slots" value="{{ trek.available_slots }}" min="0" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-start-date" class="form-label small fw-semibold">Start Date</label>
+                    <input type="date" id="edit-trek-start-date" class="form-control form-control-sm" name="start_date" value="{{ trek.start_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-end-date" class="form-label small fw-semibold">End Date</label>
+                    <input type="date" id="edit-trek-end-date" class="form-control form-control-sm" name="end_date" value="{{ trek.end_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-status" class="form-label small fw-semibold">Status</label>
+                    <select id="edit-trek-status" name="status" class="form-select form-select-sm">
+                        <option value="Pending" {% if trek.status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Open" {% if trek.status == 'Open' %}selected{% endif %}>Open</option>
+                        <option value="Closed" {% if trek.status == 'Closed' %}selected{% endif %}>Closed</option>
+                        <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-staff" class="form-label small fw-semibold">Assign Staff</label>
+                    <select id="edit-trek-staff" name="assigned_staff_id" class="form-select form-select-sm">
+                        <option value="">No staff</option>
+                        {% for s in staff_list %}
+                        <option value="{{ s.id }}" {% if trek.assigned_staff_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="edit-trek-description" class="form-label small fw-semibold">Description</label>
+                    <textarea id="edit-trek-description" class="form-control form-control-sm" name="description" rows="2">{{ trek.description or '' }}</textarea>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-save px-4">Save Changes</button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-back px-3 ms-2">← Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/edit_trek.css') }}">
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Trekker History {% endblock %}
+
+
+
+{% block content %}
+<div class="history-container mt-4">
+    <div class="text-center mb-3">
+        <h4 class="fw-bold">📋 Trekker History</h4>
+        <p class="text-muted small">Booking history for {{ trekker.name }}</p>
+    </div>
+
+    <div class="card glass-card mb-3 p-3">
+        <p class="mb-1"><strong>Name:</strong> {{ trekker.name }}</p>
+        <p class="mb-1"><strong>Email:</strong> {{ trekker.email_id }}</p>
+        <p class="mb-0"><strong>Phone:</strong> {{ trekker.phone or '—' }}</p>
+    </div>
+
+    <div class="card glass-card">
+        <div class="card-header" style="background: linear-gradient(135deg, #667eea, #5a67d8); color: white; padding: 10px 16px; border: none;">
+            <h6 class="mb-0">Booking Records</h6>
+        </div>
+        <div class="card-body p-0">
+            {% if bookings %}
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm text-center">
+                <thead class="table-light"><tr><th>#</th><th>Trek</th><th>Location</th><th>Difficulty</th><th>Booking Date</th><th>Trek Dates</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ b.trek.trek_name }}</td>
+                    <td>{{ b.trek.location }}</td>
+                    <td><span class="badge bg-{{ 'success' if b.trek.difficulty == 'Easy' else ('warning text-dark' if b.trek.difficulty == 'Moderate' else 'danger') }}">{{ b.trek.difficulty }}</span></td>
+                    <td>{{ b.booking_date.strftime('%d/%m/%Y') if b.booking_date else '—' }}</td>
+                    <td>{{ b.trek.start_date }} — {{ b.trek.end_date }}</td>
+                    <td><span class="badge bg-{{ 'success' if b.status == 'Completed' else ('danger' if b.status == 'Cancelled' else 'primary') }}">{{ b.status }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:30px;color:#718096;">
+                <span style="font-size:32px;display:block;">📂</span>
+                <p style="font-size:13px;">No bookings recorded for this trekker</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="text-center mt-3"><a href="{{ url_for('admin_dashboard') }}" class="btn btn-back px-3">← Back to Dashboard</a></div>
+</div>
+{% endblock %}
+
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/trekker_history.css') }}">
+{% endblock %}

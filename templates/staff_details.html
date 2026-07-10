@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block title %} Staff Details {% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 900px;">
+    <div class="card glass-card mb-3">
+        <div class="card-header header-staff d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Staff Details</h6>
+            <a href="{{ back_url }}" class="btn btn-sm btn-light">Back</a>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="small text-muted">Name</div>
+                    <div class="fw-semibold">{{ staff.name }}</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">Username</div>
+                    <div class="fw-semibold">{{ staff.user_name }}</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">Email</div>
+                    <div class="fw-semibold">{{ staff.email_id }}</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">Phone</div>
+                    <div class="fw-semibold">{{ staff.phone or 'Not provided' }}</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">Approval Status</div>
+                    <div class="fw-semibold">{{ 'Approved' if staff.is_approved else 'Pending Approval' }}</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted">Account Status</div>
+                    <div class="fw-semibold">{{ 'Blocked' if staff.is_blocked else 'Active' }}</div>
+                </div>
+                <div class="col-md-12">
+                    <div class="small text-muted">Experience</div>
+                    <div class="fw-semibold">{{ staff.experience or 'Not provided' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card glass-card">
+        <div class="card-header header-treks">
+            <h6 class="mb-0">
+                {% if viewer_role == 'admin' %}
+                Assigned Treks
+                {% else %}
+                Your Registered Treks With This Staff
+                {% endif %}
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            {% if assigned_treks %}
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>Trek</th><th>Location</th><th>Difficulty</th><th>Dates</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for trek in assigned_treks %}
+                        <tr>
+                            <td class="fw-semibold">{{ trek.trek_name }}</td>
+                            <td>{{ trek.location }}</td>
+                            <td>{{ trek.difficulty }}</td>
+                            <td>{{ trek.start_date }} - {{ trek.end_date }}</td>
+                            <td>{{ trek.status }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center my-3">No assigned treks found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

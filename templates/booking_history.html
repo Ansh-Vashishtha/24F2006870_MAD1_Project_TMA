@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Booking History {% endblock %}
+
+
+
+{% block content %}
+<div class="history-container mt-4">
+    <div class="text-center mb-3">
+        <h4 class="fw-bold">📋 Your Trekking History</h4>
+        <p class="text-muted small">View all your past and current bookings</p>
+    </div>
+    <div class="card glass-card">
+        <div class="card-header header-history d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Booking Records — {{ user.name }}</h6>
+            <a href="{{ url_for('user_dashboard') }}" class="btn btn-sm btn-light">← Back</a>
+        </div>
+        <div class="card-body p-0">
+            {% if bookings %}
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm text-center">
+                <thead class="table-light"><tr><th>#</th><th>Trek</th><th>Location</th><th>Difficulty</th><th>Booking Date</th><th>Trek Dates</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>{{ b.id }}</td>
+                    <td>{{ b.trek.trek_name }}</td>
+                    <td>{{ b.trek.location }}</td>
+                    <td><span class="badge bg-{{ 'success' if b.trek.difficulty == 'Easy' else ('warning text-dark' if b.trek.difficulty == 'Moderate' else 'danger') }}">{{ b.trek.difficulty }}</span></td>
+                    <td>{{ b.booking_date.strftime('%d/%m/%Y') if b.booking_date else '—' }}</td>
+                    <td>{{ b.trek.start_date }} — {{ b.trek.end_date }}</td>
+                    <td><span class="badge bg-{{ 'success' if b.status == 'Completed' else ('danger' if b.status == 'Cancelled' else 'primary') }}">{{ b.status }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><span class="empty-icon">📂</span><p>No trekking history recorded yet</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/booking_history.css') }}">
+{% endblock %}

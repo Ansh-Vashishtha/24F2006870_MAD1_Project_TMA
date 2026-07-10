@@ -1,0 +1,9 @@
+body { background: #fbf6f0; margin-top: 65px; font-family: 'Inter', sans-serif; }
+.history-container { max-width: 1700px; margin: 0 auto; padding: 0 30px 40px; }
+.glass-card { border: 1px solid #b1b7ab; border-radius: 12px; background: white; backdrop-filter: blur(10px); box-shadow: 0 4px 18px rgba(13,58,53,0.06); overflow: hidden; }
+.table th { font-weight: 600; font-size: 12px; text-transform: uppercase; color: #0d3a35; padding: 8px 12px; }
+.table td { vertical-align: middle; font-size: 13px; padding: 8px 12px; }
+.table-hover tbody tr:hover { background-color: #eef5f1; }
+.badge { font-size: 11px; padding: 4px 8px; }
+.btn-back { background: transparent; color: #276152; border: 1.5px solid #276152; font-size: 12px; font-weight: 500; padding: 6px 16px; border-radius: 8px; }
+.btn-back:hover { background: #276152; color: white; }

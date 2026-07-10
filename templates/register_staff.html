@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Register Staff {% endblock %}
+
+{% block content %}
+<div class="register-page">
+    <div class="register-card">
+        <div class="register-left">
+            <div class="brand-icon">👨‍✈️</div>
+            <h3>TrekTrail</h3>
+            <p>Staff Registration</p>
+            <div class="features">
+                <div class="feature-item">Guide Trekkers</div>
+                <div class="feature-item">Manage Trek Events</div>
+                <div class="feature-item">Track Participants</div>
+            </div>
+        </div>
+
+        <div class="register-right">
+            <h4 class="fw-bold mb-1">Staff Registration</h4>
+            <p class="text-muted small mb-3">Register as trek staff (requires admin approval)</p>
+
+            <form method="post">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label for="staff-register-username" class="form-label small fw-semibold">Username</label>
+                        <input type="text" id="staff-register-username" class="form-control form-control-sm" name="username" placeholder="Choose a username" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="staff-register-name" class="form-label small fw-semibold">Full Name</label>
+                        <input type="text" id="staff-register-name" class="form-control form-control-sm" name="name" placeholder="Your full name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="staff-register-email" class="form-label small fw-semibold">Email</label>
+                        <input type="email" id="staff-register-email" class="form-control form-control-sm" name="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="staff-register-password" class="form-label small fw-semibold">Password</label>
+                        <input type="password" id="staff-register-password" class="form-control form-control-sm" name="password" placeholder="Create a password" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="staff-register-phone" class="form-label small fw-semibold">Phone</label>
+                        <input type="tel" id="staff-register-phone" class="form-control form-control-sm" name="phone" placeholder="Phone number" inputmode="tel" maxlength="20" pattern="[0-9+\-\s()]{7,20}" title="Enter a valid phone number" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="staff-register-experience" class="form-label small fw-semibold">Experience</label>
+                        <input type="text" id="staff-register-experience" class="form-control form-control-sm" name="experience" placeholder="e.g. 3 years trekking guide">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-register w-100 mt-3">Submit Registration →</button>
+                <div class="login-link mt-3">
+                    Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/register_staff.css') }}">
+{% endblock %}

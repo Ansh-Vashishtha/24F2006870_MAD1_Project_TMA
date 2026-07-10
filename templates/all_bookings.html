@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% block title %} All Bookings {% endblock %}
+{% block content %}
+<div class="bookings-container mt-4">
+    <div class="text-center mb-3">
+        <h4 class="fw-bold">📋 All Bookings</h4>
+        <p class="text-muted small">Complete booking records</p>
+    </div>
+    <div class="card glass-card">
+        <div class="card-header" style="background: linear-gradient(135deg, #9f7aea, #805ad5); color: white; padding: 10px 16px; border: none;">
+            <h6 class="mb-0">Booking Records ({{ bookings|length }})</h6>
+        </div>
+        <div class="card-body p-0">
+            {% if bookings %}
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm text-center">
+                <thead class="table-light"><tr><th>ID</th><th>Trekker</th><th>Trek</th><th>Location</th><th>Booking Date</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>{{ b.id }}</td>
+                    <td>{{ b.user.name }}</td>
+                    <td>{{ b.trek.trek_name }}</td>
+                    <td>{{ b.trek.location }}</td>
+                    <td>{{ b.booking_date.strftime('%d/%m/%Y') if b.booking_date else '—' }}</td>
+                    <td><span class="badge bg-{{ 'success' if b.status == 'Completed' else ('danger' if b.status == 'Cancelled' else 'primary') }}">{{ b.status }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:30px;color:#718096;">
+                <span style="font-size:32px;display:block;">📂</span>
+                <p style="font-size:13px;">No bookings yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="text-center mt-3"><a href="{{ url_for('admin_dashboard') }}" class="btn btn-back px-3">← Back to Dashboard</a></div>
+</div>
+{% endblock %}
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/all_bookings.css') }}">
+{% endblock %}

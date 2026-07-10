@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+
+
+{% block title %} Search Treks {% endblock %}
+
+
+
+{% block content %}
+<div class="search-container mt-4">
+    <div class="text-center mb-3">
+        <h4 class="fw-bold">🔍 Search & Filter Treks</h4>
+        <p class="text-muted small">Find your next adventure</p>
+    </div>
+
+    <div class="card glass-card p-3 mb-3">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="trekker-search-name" class="form-label small fw-semibold">Trek Name</label>
+                <input type="text" id="trekker-search-name" class="form-control form-control-sm" name="q" value="{{ query }}" placeholder="Search by name...">
+            </div>
+            <div class="col-md-3">
+                <label for="trekker-search-difficulty" class="form-label small fw-semibold">Difficulty</label>
+                <select id="trekker-search-difficulty" name="difficulty" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    <option value="Easy" {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                    <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                    <option value="Hard" {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="trekker-search-location" class="form-label small fw-semibold">Location</label>
+                <input type="text" id="trekker-search-location" class="form-control form-control-sm" name="location" value="{{ location }}" placeholder="e.g. Uttarakhand">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-search w-100">Search</button>
+            </div>
+        </form>
+    </div>
+
+    {% if treks %}
+    <div class="card glass-card">
+        <div class="card-header" style="background: linear-gradient(135deg, #667eea, #5a67d8); color: white; padding: 10px 16px; border: none;">
+            <h6 class="mb-0">Results ({{ treks|length }})</h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+            <table class="table table-hover mb-0 table-sm text-center">
+                <thead class="table-light"><tr><th>Trek</th><th>Location</th><th>Difficulty</th><th>Duration</th><th>Slots</th><th>Dates</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for t in treks %}
+                <tr>
+                    <td class="fw-semibold">{{ t.trek_name }}</td>
+                    <td>{{ t.location }}</td>
+                    <td><span class="badge bg-{{ 'success' if t.difficulty == 'Easy' else ('warning text-dark' if t.difficulty == 'Moderate' else 'danger') }}">{{ t.difficulty }}</span></td>
+                    <td>{{ t.duration_days }} days</td>
+                    <td>{{ t.available_slots }}/{{ t.total_slots }}</td>
+                    <td>{{ t.start_date }} — {{ t.end_date }}</td>
+                    <td>
+                        {% if t.status == 'Open' and t.available_slots > 0 %}
+                        <form action="{{ url_for('book_trek', trek_id=t.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-xs btn-success">Book</button>
+                        </form>
+                        {% elif t.status == 'Open' and t.available_slots <= 0 %}
+                        <span class="badge bg-secondary">Full</span>
+                        {% elif t.status == 'Pending' %}
+                        <span class="text-muted small">Coming Soon</span>
+                        {% elif t.status == 'Closed' %}
+                        <span class="text-muted small">Started</span>
+                        {% else %}
+                        <span class="text-muted small">{{ t.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    {% elif query or difficulty or location %}
+    <p class="text-danger text-center mt-3">No treks found matching your criteria.</p>
+    {% endif %}
+
+    <div class="text-center mt-3"><a href="{{ url_for('user_dashboard') }}" class="btn btn-back px-3">← Back to Dashboard</a></div>
+</div>
+{% endblock %}
+
+
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pages/trekker_search.css') }}">
+{% endblock %}
